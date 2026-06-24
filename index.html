@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dsf #23</title>
+  </head>
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+      font-size: 20px;
+      font-family: "Courier New", Courier, monospace;
+    }
+    label {
+      font-weight: 800;
+    }
+    p {
+      font-weight: 800;
+    }
+    h1 {
+      font-weight: 900;
+      font-size: xx-large;
+    }
+    #hero-recruit-form > div {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    input {
+      padding: 4px;
+      border: #111c27 solid 2px;
+      background: #354a5e;
+      color: rgb(185, 194, 202);
+    }
+
+    input:focus {
+    }
+    ul {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow-y: auto;
+    }
+    li {
+      border: #111c27 solid 2px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .flex {
+      display: flex;
+    }
+    button {
+      cursor: pointer;
+      background: #91a3b4;
+      border: none;
+      padding: 4px;
+    }
+    .hero-methods {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+    .hero-methods > button {
+      width: calc(90% / 3);
+    }
+  </style>
+  <body style="height: 100dvh; width: 100dvw">
+    <main
+      style="
+        background: #111c27;
+        height: 100%;
+        width: 100%;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        padding: 20px;
+      "
+    >
+      <div
+        style="width: calc(100% / 3); display: flex; justify-content: center"
+      >
+        <form
+          onsubmit="registerHero(event)"
+          id="hero-recruit-form"
+          style="
+            justify-self: flex-end;
+            background: #354a5e;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 10px;
+          "
+        >
+          <div style="text-align: center"><h1>Registro</h1></div>
+          <div>
+            <label for="hero-name">Nome:</label>
+            <input name="name" required id="hero-name" type="text" />
+          </div>
+          <div>
+            <label for="hero-class">Classe:</label>
+            <input name="class" required id="hero-class" type="text" />
+          </div>
+          <div>
+            <label for="hero-max-life">Vida máxima:</label>
+            <input name="maxLife" required id="hero-max-life" type="number" />
+          </div>
+          <button type="submit">Registrar</button>
+        </form>
+      </div>
+
+      <div
+        style="
+          width: calc(100% / 3);
+          height: 100%;
+          padding: 30px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          background: #354a5e;
+        "
+      >
+        <div style="text-align: center">
+          <h1>Lista de Hérois registrados</h1>
+        </div>
+        <ul id="heroesList" style="flex: 1"></ul>
+      </div>
+    </main>
+    <script src="script.js"></script>
+    <script>
+      const heroes = [];
+      const renderHero = (hero) => {
+        const target = document.querySelector("#heroesList");
+        const heroCard = document.createElement("li");
+        const heroMain = document.createElement("div");
+        const heroName = document.createElement("p");
+        const heroClass = document.createElement("p");
+        const heroMaxLife = document.createElement("p");
+        const heroNivel = document.createElement("p");
+        const heroState = document.createElement("p");
+        heroName.innerText = "Nome: " + hero.nome;
+        heroClass.innerText = "Classe: " + hero.classeRPG;
+        heroMaxLife.innerText = "Vida Máxima: " + hero.vidaMaxima;
+        heroNivel.innerText = "Nível: " + hero.nivel;
+        heroState.innerText = "Estado: " + hero.estado;
+
+        //actions
+        const heroMethodsDiv = document.createElement("div");
+        const trainBtn = document.createElement("button");
+        trainBtn.innerText = "Treinar";
+        trainBtn.onclick = () => {
+          hero.treinar();
+          heroMaxLife.innerText =
+            "Vida Máxima: " + hero.exibirStatus().vidaMaxima;
+          heroNivel.innerText = "Nível: " + hero.nivel;
+          heroState.innerText = "Estado: " + hero.estado;
+        };
+        const showStatusBtn = document.createElement("button");
+        showStatusBtn.innerText = "Exibir Status";
+        showStatusBtn.onclick = () => {
+          console.log(hero.exibirStatus());
+        };
+        const takeDmgform = document.createElement("form");
+        takeDmgform.classList.add("flex");
+        const dmgInput = document.createElement("input");
+        dmgInput.placeholder = "Digite o valor";
+        takeDmgform.onsubmit = (e) => {
+          e.preventDefault();
+          hero.tomarDano(Number(dmgInput.value));
+
+          heroMaxLife.innerText =
+            "Vida Máxima: " + hero.exibirStatus().vidaMaxima;
+          heroState.innerText = "Estado: " + hero.estado;
+          dmgInput.value = "";
+        };
+
+        dmgInput.name = "dmgValue";
+        const takeDmgBtn = document.createElement("button");
+        takeDmgBtn.type = "submit";
+        takeDmgBtn.innerText = "Tomar dano";
+        takeDmgform.append(takeDmgBtn, dmgInput);
+        takeDmgform.classList.add("flex");
+        dmgInput.required = true;
+        dmgInput.type = "number";
+        dmgInput.classList.add("dmg-input");
+        const atkBtn = document.createElement("button");
+        atkBtn.innerText = "Atacar";
+        atkBtn.onclick = () => {
+          alert(hero.atacar());
+        };
+        //
+        heroMain.append(heroName, heroClass, heroMaxLife, heroNivel, heroState);
+        heroMethodsDiv.append(trainBtn, showStatusBtn, atkBtn, takeDmgform);
+        heroMethodsDiv.classList.add("hero-methods");
+        heroCard.append(heroMain, heroMethodsDiv);
+        target.append(heroCard);
+      };
+      function registerHero(e) {
+        e.preventDefault();
+
+        const dados = Object.fromEntries(new FormData(e.target).entries());
+        const hero = new Hero(dados.name, dados.class, dados.maxLife);
+        heroes.push(hero);
+        renderHero(hero);
+        console.log(hero);
+
+        e.target.name.value = "";
+        e.target.class.value = "";
+        e.target.maxLife.value = "";
+      }
+    </script>
+  </body>
+</html>
